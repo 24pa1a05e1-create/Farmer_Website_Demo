@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Agriculture Marketplace</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f2f2f2; }
+    header { background: green; color: white; padding: 15px; text-align: center; }
+    .container { padding: 20px; max-width: 900px; margin: auto; }
+    .card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .hidden { display: none; }
+    button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; background: green; color: white; cursor: pointer; }
+    button:hover { background: darkgreen; }
+    input, select, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px; }
+    .product-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
+    .product { border: 1px solid #ccc; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .nav { margin-bottom: 15px; }
+    .nav button { background: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Smart Agriculture Marketplace</h1>
+    <p>Connect Farmers and Customers</p>
+  </header>
+
+  <div class="container">
+    <!-- Entry Page -->
+    <div id="entry" class="card">
+      <h2>Welcome! Are you a...</h2>
+      <button onclick="showSection('farmerRegister')">Farmer</button>
+      <button onclick="showSection('customerRegister')">Customer</button>
+    </div>
+
+    <!-- Farmer Registration -->
+    <div id="farmerRegister" class="card hidden">
+      <h2>Farmer Registration</h2>
+      <input id="farmerName" placeholder="Your Name">
+      <input id="farmerDemand" placeholder="What is in demand for customers?">
+      <input id="farmerCost" placeholder="Cost you expect (₹)">
+      <input id="farmerIncome" placeholder="Monthly Income (₹)">
+      <textarea id="farmerProfile" placeholder="Your Profile"></textarea>
+      <button onclick="registerFarmer()">Create Farmer Account</button>
+    </div>
+
+    <!-- Farmer Dashboard -->
+    <div id="farmerDashboard" class="card hidden">
+      <h2>Farmer Dashboard</h2>
+      <div class="nav">
+        <button onclick="showSection('addProduct')">Add Product</button>
+        <button onclick="showSection('myProducts')">My Products</button>
+      </div>
+    </div>
+
+    <!-- Add Product -->
+    <div id="addProduct" class="card hidden">
+      <h2>Add New Product</h2>
+      <input id="productName" placeholder="Product Name">
+      <input id="productCost" placeholder="Cost per kg/litre (₹)">
+      <input id="productStock" placeholder="Available Stock (kg/litre)">
+      <input type="file" id="productImage">
+      <button onclick="addProduct()">Add Product</button>
+    </div>
+
+    <!-- Farmer Products -->
+    <div id="myProducts" class="card hidden">
+      <h2>My Products</h2>
+      <div id="farmerProductsList"></div>
+    </div>
+
+    <!-- Customer Registration -->
+    <div id="customerRegister" class="card hidden">
+      <h2>Customer Registration</h2>
+      <input id="customerName" placeholder="Your Name">
+      <input id="customerNeed" placeholder="What product do you need?">
+      <button onclick="registerCustomer()">Create Customer Account</button>
+    </div>
+
+    <!-- Customer Dashboard -->
+    <div id="customerDashboard" class="card hidden">
+      <h2>Customer Dashboard</h2>
+      <div id="productsList"></div>
+    </div>
+  </div>
+
+  <script>
+    let farmers = JSON.parse(localStorage.getItem("farmers") || "[]");
+    let products = JSON.parse(localStorage.getItem("products") || "[]");
+
+    function showSection(id) {
+      document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function registerFarmer() {
+      const farmer = {
+        id: Date.now(),
+        name: document.getElementById("farmerName").value,
+        demand: document.getElementById("farmerDemand").value,
+        cost: document.getElementById("farmerCost").value,
+        income: document.getElementById("farmerIncome").value,
+        profile: document.getElementById("farmerProfile").value,
+        products: []
+      };
+      farmers.push(farmer);
+      localStorage.setItem("farmers", JSON.stringify(farmers));
+      alert("Farmer registered successfully!");
+      showSection("farmerDashboard");
+    }
+
+    function registerCustomer() {
+      const customer = {
+        id: Date.now(),
+        name: document.getElementById("customerName").value,
+        need: document.getElementById("customerNeed").value
+      };
+      localStorage.setItem("customer", JSON.stringify(customer));
+      alert("Customer registered successfully!");
+      renderProducts();
+      showSection("customerDashboard");
+    }
+
+    function addProduct() {
+      const name = document.getElementById("productName").value;
+      const cost = document.getElementById("productCost").value;
+      const stock = document.getElementById("productStock").value;
+      const imgFile = document.getElementById("productImage").files[0];
+      let imgURL = "";
+      if(imgFile) imgURL = URL.createObjectURL(imgFile);
+
+      const product = { id: Date.now(), name, cost, stock, img: imgURL };
+      products.push(product);
+      localStorage.setItem("products", JSON.stringify(products));
+      alert("Product added!");
+      renderFarmerProducts();
+      showSection("myProducts");
+    }
+
+    function renderFarmerProducts() {
+      const container = document.getElementById("farmerProductsList");
+      container.innerHTML = "";
+      products.forEach(p => {
+        container.innerHTML += `
+          <div class="product">
+            <img src="${p.img || 'https://via.placeholder.com/150'}" class="product-img">
+            <h4>${p.name}</h4>
+            <p>Price: ₹${p.cost} per kg/litre</p>
+            <p>Stock: ${p.stock}</p>
+          </div>
+        `;
+      });
+    }
+
+    function renderProducts() {
+      const container = document.getElementById("productsList");
+      container.innerHTML = "";
+      products.forEach(p => {
+        container.innerHTML += `
+          <div class="product">
+            <img src="${p.img || 'https://via.placeholder.com/150'}" class="product-img">
+            <h4>${p.name}</h4>
+            <p>Price: ₹${p.cost} per kg/litre</p>
+            <p>Stock: ${p.stock}</p>
+            <p>Delivery Time: 2-3 Days (Mock)</p>
+            <button onclick="alert('Tracking order for ${p.name}...')">Track Delivery</button>
+          </div>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
